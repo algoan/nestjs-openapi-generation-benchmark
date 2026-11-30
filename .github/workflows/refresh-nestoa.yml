@@ -1,6 +1,6 @@
 name: Refresh nestoa results
 
-# Polls algoan/nestoa every hour, re-runs a nestoa variant when it changed, and opens a pull request with
+# Polls algoan/nestoa every day, re-runs a nestoa variant when it changed, and opens a pull request with
 # the new results:
 #   - nestoa-main: the latest commit of nestoa's main branch is not the one benchmarked;
 #   - nestoa:      the latest version of `nestoa` on npmjs.com is not the one installed.
@@ -12,7 +12,7 @@ name: Refresh nestoa results
 # Needs no secret: nestoa's repository and npm packages are public.
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "23 5 * * *" # 05:23 UTC, before the European workday
   workflow_dispatch:
     inputs:
       variant:

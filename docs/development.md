@@ -56,7 +56,7 @@ nestoa is checked against this benchmark on every pull request: its CI builds th
 base branch, generates the document of `variants/nestoa-main` with both, and runs `check`, which fails when
 any category gets more differences.
 
-Every hour, the [refresh workflow](../.github/workflows/refresh-nestoa.yml) polls nestoa: when the latest
+Every day, the [refresh workflow](../.github/workflows/refresh-nestoa.yml) polls nestoa: when the latest
 commit of its main branch, or the latest version of `nestoa` on npmjs.com, is not the one benchmarked, it
 re-runs the ease and correctness of `nestoa-main` (pinned to that commit) or `nestoa` (bumped to that
 version) and opens a pull request with the new results. A variant whose refresh pull request is already open
