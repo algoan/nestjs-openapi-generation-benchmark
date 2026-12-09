@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-30T16:29:53.868Z",
+  "date": "2026-12-09T05:35:19.809Z",
   "machine": {
     "platform": "darwin",
     "arch": "arm64",
@@ -2433,7 +2433,7 @@
     {
       "name": "nestoa-main",
       "tool": "nestoa (unreleased main)",
-      "version": "main@16198f2",
+      "version": "main@df67560",
       "versions": {},
       "approach": "static",
       "notes": [
