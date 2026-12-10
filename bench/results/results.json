@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-09T05:35:19.809Z",
+  "date": "2026-12-10T05:36:19.313Z",
   "machine": {
     "platform": "darwin",
     "arch": "arm64",
@@ -2433,7 +2433,7 @@
     {
       "name": "nestoa-main",
       "tool": "nestoa (unreleased main)",
-      "version": "main@df67560",
+      "version": "main@7f3e1c9",
       "versions": {},
       "approach": "static",
       "notes": [
@@ -2602,7 +2602,7 @@
         "sourceFilesTotal": 83,
         "dependenciesAdded": [],
         "dependenciesRemoved": [],
-        "installFootprintMb": 211.41796875,
+        "installFootprintMb": 211.52734375,
         "productionFootprintMb": 0,
         "changes": [
           {
