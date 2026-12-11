@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-11T05:36:05.325Z",
+  "date": "2026-12-11T23:24:02.493Z",
   "machine": {
     "platform": "darwin",
     "arch": "arm64",
@@ -2046,16 +2046,16 @@
       "name": "nestoa",
       "tool": "nestoa",
       "versions": {
-        "@algoan/nestoa": "0.2.1"
+        "nestoa": "0.3.1"
       },
       "approach": "static",
       "notes": [
-        "Published @algoan/nestoa 0.2.1 (latest on GitHub Packages), configured from its documentation. It is the commit benchmarked by the nestoa-main variant, which this variant now matches: same configuration, annotations and document.",
+        "Published nestoa 0.3.1 (latest on npmjs.com, where nestoa is published since 0.3.0; also on GitHub Packages as @algoan/nestoa), configured from its documentation. 0.3.1 is commit 3730c96 of algoan/nestoa: the v0.3.0 release, main@d2bae06, benchmarked by the nestoa-main variant, plus one fix (algoan/nestoa#112: never, undefined and void are no longer written as a null schema) that this app does not exercise. Same configuration, annotations and document as nestoa-main.",
         "Configuration only, plus JSDoc: nestoa.config.json sets decoratorAliases for @User (user) and @PaginationParams (the page/limit/filter/sort query params it reads, limit named by its perPageName option), and errorResponses.schema to the app's HttpError; the v1 global prefix is detected by itself, although setGlobalPrefix is called in src/setup.ts with an imported constant.",
         "Handler return types are not inferred: a handler without one is documented with an empty 200, with a warning under --strict. 3 return types were added.",
         "Errors thrown in services (404/409 of books) and the 400 of the pagination decorator need @throws JSDoc tags (8 lines): only the handler's own body is scanned, and a decorator alias cannot declare the errors it throws. The 401/403/400/404 coming from guards, @Roles, @Body validation and ParseObjectIdPipe are found automatically.",
-        "Compared with nestoa-main, the only extra lines are the dependency and the .npmrc pointing @algoan at GitHub Packages.",
-        "Measured through node_modules/.bin/nestoa, the entry point users run: it is a Node launcher (bin/nestoa.js) that spawns the native binary, and the peak RSS reported is that of the Node process. Node accounts for about 30 ms and 38 MB of the gap with nestoa-main: run directly with /usr/bin/time -l on the Apple M4, the launcher takes 40–50 ms and 46.6 MB, the 0.2.1 native binary 10–20 ms and 7.9 MB, and nestoa-main 10 ms and 8.0 MB (0.1.7 had the same overhead)."
+        "Compared with nestoa-main, the only extra line is the dependency: installed from npmjs.com, it needs neither a token nor an .npmrc (up to 0.2.1, an .npmrc pointed @algoan at GitHub Packages).",
+        "Measured through node_modules/.bin/nestoa, the entry point users run. Since 0.3.0, the package's postinstall puts the native binary in place of its Node launcher (bin/nestoa.js) when npm installs it on macOS or Linux, so it measures like nestoa-main: run directly with /usr/bin/time -l on the Apple M4, 10–20 ms and 8.9 MB. Up to 0.2.1, the launcher spawned the binary and Node added about 30 ms and 44 MB (52 ms and 52 MB). npm 11.20 lists that postinstall among the install scripts not covered by allowScripts, but still runs it; where install scripts are skipped, with pnpm or Yarn, or on Windows, the launcher stays."
       ],
       "perf": {
         "runs": 5,
@@ -2064,49 +2064,49 @@
             "name": "generate",
             "command": "node_modules/.bin/nestoa",
             "wallMs": {
-              "median": 52.050417,
-              "mean": 51.8180166,
-              "min": 50.670083,
-              "max": 52.651,
-              "stddev": 0.7646401582822093
+              "median": 23.490416,
+              "mean": 23.279191599999997,
+              "min": 21.780625,
+              "max": 25.020458,
+              "stddev": 1.2105911748871463
             },
             "cpuMs": {
-              "median": 30,
-              "mean": 30,
-              "min": 30,
-              "max": 30,
-              "stddev": 0
+              "median": 0,
+              "mean": 2,
+              "min": 0,
+              "max": 10,
+              "stddev": 4
             },
             "maxRssMb": {
-              "median": 52.25,
-              "mean": 52.228125,
-              "min": 52.140625,
-              "max": 52.265625,
-              "stddev": 0.04697905118241534
+              "median": 8.5,
+              "mean": 8.521875,
+              "min": 8.484375,
+              "max": 8.59375,
+              "stddev": 0.0426193178030808
             }
           }
         ],
         "total": {
           "wallMs": {
-            "median": 52.050417,
-            "mean": 51.8180166,
-            "min": 50.670083,
-            "max": 52.651,
-            "stddev": 0.7646401582822093
+            "median": 23.490416,
+            "mean": 23.279191599999997,
+            "min": 21.780625,
+            "max": 25.020458,
+            "stddev": 1.2105911748871463
           },
           "cpuMs": {
-            "median": 30,
-            "mean": 30,
-            "min": 30,
-            "max": 30,
-            "stddev": 0
+            "median": 0,
+            "mean": 2,
+            "min": 0,
+            "max": 10,
+            "stddev": 4
           },
           "maxRssMb": {
-            "median": 52.25,
-            "mean": 52.228125,
-            "min": 52.140625,
-            "max": 52.265625,
-            "stddev": 0.04697905118241534
+            "median": 8.5,
+            "mean": 8.521875,
+            "min": 8.484375,
+            "max": 8.59375,
+            "stddev": 0.0426193178030808
           }
         }
       },
@@ -2206,29 +2206,22 @@
         }
       },
       "ease": {
-        "filesTouched": 8,
-        "filesAdded": 2,
-        "linesAdded": 30,
+        "filesTouched": 7,
+        "filesAdded": 1,
+        "linesAdded": 28,
         "linesRemoved": 3,
-        "linesChanged": 33,
+        "linesChanged": 31,
         "sourceFilesTouched": 5,
         "sourceLinesChanged": 14,
-        "configLinesChanged": 19,
+        "configLinesChanged": 17,
         "sourceFilesTotal": 83,
         "dependenciesAdded": [
-          "@algoan/nestoa"
+          "nestoa"
         ],
         "dependenciesRemoved": [],
-        "installFootprintMb": 148.52734375,
+        "installFootprintMb": 164.04296875,
         "productionFootprintMb": 0,
         "changes": [
-          {
-            "file": ".npmrc",
-            "status": "added",
-            "kind": "config",
-            "added": 2,
-            "removed": 0
-          },
           {
             "file": "nestoa.config.json",
             "status": "added",
@@ -2437,7 +2430,7 @@
       "versions": {},
       "approach": "static",
       "notes": [
-        "Unreleased: built from the main branch of algoan/nestoa by bench/scripts/build-nestoa-main.sh; compare with the nestoa variant for the published release (main@00c0442 is the v0.2.1 release).",
+        "Unreleased: built from the main branch of algoan/nestoa by bench/scripts/build-nestoa-main.sh; compare with the nestoa variant for the published release (main@d2bae06 is the v0.3.0 release, and v0.3.1 adds one fix to it).",
         "Configuration only, plus JSDoc: nestoa.config.json sets decoratorAliases for @User (user) and @PaginationParams (the page/limit/filter/sort query params it reads, limit named by its perPageName option), and errorResponses.schema to the app's HttpError; the v1 global prefix is detected by itself, although setGlobalPrefix is called in src/setup.ts with an imported constant.",
         "Handler return types are not inferred: a handler without one is documented with an empty 200, with a warning under --strict. 3 return types were added.",
         "Errors thrown in services (404/409 of books) and the 400 of the pagination decorator need @throws JSDoc tags (8 lines): only the handler's own body is scanned, and a decorator alias cannot declare the errors it throws. The 401/403/400/404 coming from guards, @Roles, @Body validation and ParseObjectIdPipe are found automatically."
