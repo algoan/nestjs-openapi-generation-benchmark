@@ -68,8 +68,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      # variants/nestoa installs @algoan/nestoa from GitHub Packages
-      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -100,7 +98,6 @@ jobs:
       - name: Check ${{ matrix.variant }}
         env:
           VARIANT: ${{ matrix.variant }}
-          GITHUB_PACKAGES_TOKEN: ${{ github.token }}
         run: SUMMARY="$GITHUB_STEP_SUMMARY" bench/scripts/check-variant.sh "$VARIANT"
 
   app:

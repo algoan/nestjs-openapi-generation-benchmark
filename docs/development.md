@@ -17,9 +17,6 @@ bench/                  the harness: ease, correctness, perf, oasdiff, report
 
 Requirements: Node.js ≥ 22.18 (24 used here), optionally [`oasdiff`](https://github.com/oasdiff/oasdiff)
 (`brew install oasdiff`) and `mongod` (for the contract test; downloaded by mongodb-memory-server otherwise).
-The nestoa variant installs `@algoan/nestoa` from GitHub Packages: export `GITHUB_PACKAGES_TOKEN`
-(a token with `read:packages`) before installing it. The refresh workflow (below) moves it to the
-`nestoa` package of npmjs.com, which needs no token, on the first release published there.
 The `nestoa-main` variant runs nestoa built from its main branch: `npm run setup` builds it with
 `bench/scripts/build-nestoa-main.sh` when a Rust toolchain (`cargo`) is available; without it, that
 variant is reported as failed. The `nestoa-asyncapi` variant runs nestoa built the same way from the
