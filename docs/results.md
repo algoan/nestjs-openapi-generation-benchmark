@@ -11,26 +11,27 @@ Run on an Apple M4, Node 26 (5 measured runs after one warm-up). Lower is better
   differences — tsoa, ts-oas, @nestjs/swagger, nestia, zod-openapi, zod-to-openapi, swagger-jsdoc — get there by
   describing the API a second time (decorators, JSDoc tags, hand-written endpoint types, Zod schemas or YAML:
   170 to 1505 lines). Every one of those lines can drift from the code.
-- **nestoa needs the fewest changes by far** (30–33 lines, no source annotation besides 3 return types and
+- **nestoa needs the fewest changes by far** (30–31 lines, no source annotation besides 3 return types and
   a few `@throws` tags) and is **one to two orders of magnitude faster and lighter** than every Node-based
-  tool that reads the TypeScript code: 16–382× faster and 8–15× lighter for 0.2.1, 36–864× faster and 49–100×
-  lighter for main (the upper bounds are tspec's). It matches the expected document exactly: the query parameters read by
+  tool that reads the TypeScript code: 36–864× faster and 43–100× lighter, 0.3.1 and main alike (23 ms, 8–9 MB;
+  the upper bounds are tspec's). It matches the expected document exactly: the query parameters read by
   `@PaginationParams()` and the error body are declared in its configuration, and class-validator
-  constraints are read from the DTOs. swagger-jsdoc, which reads only comments, is 2× slower and 1.6× heavier
-  than nestoa 0.2.1 (5× and 10× than main); zod-openapi and zod-to-openapi, which only transpile and run their
-  definitions, are 3.5× slower and 3× heavier (8× and 21× than main).
+  constraints are read from the DTOs. swagger-jsdoc, which reads only comments, is 5× slower and 9–10× heavier
+  than nestoa; zod-openapi and zod-to-openapi, which only transpile and run their definitions, are 8× slower
+  and 18–21× heavier.
 - **Generation-only tools ship nothing to production.** nestoa, nest-openapi-gen, ts-oas, swagger-jsdoc,
   zod-openapi and zod-to-openapi are dev dependencies (nestoa main is a standalone binary): 0 MB in the service's
   production install. The tools whose decorators run with the app add to it: +23 MB for @nestjs/swagger (and for
   tspec, which reads its `@ApiResponse`), +29 MB for typoa, +32 MB for nestjs-zod, +44 MB for tsoa, +71 MB for
   nestia (tsoa and nestia pull `typescript` into the production dependencies).
-- **The published nestoa 0.2.1 has caught up with its main branch** (main@00c0442 is the v0.2.1 release):
-  security, `@nestjs/mapped-types` helpers, `text/csv`, `HttpStatus.*` members, custom decorators' query
-  parameters and class-validator constraints, missing from 0.1.7 (149 core differences), are all supported.
-  It generates the same document as main; its 3 extra lines are the dependency and the `.npmrc` of
-  GitHub Packages. It is only slower and heavier because `node_modules/.bin/nestoa` is a Node launcher
-  that spawns the native binary: Node accounts for about 30 ms and 44 MB, the binary alone measures like
-  main (about 20 ms, 8 MB).
+- **The published nestoa 0.3.1 is its main branch plus one fix**: main@d2bae06, the commit benchmarked as
+  nestoa main, is the v0.3.0 release, and 0.3.1 adds [algoan/nestoa#112](https://github.com/algoan/nestoa/pull/112)
+  (`never`, `undefined` and `void` are no longer written as a `null` schema), which this app does not exercise.
+  Security, `@nestjs/mapped-types` helpers, `text/csv`, `HttpStatus.*` members, custom decorators' query
+  parameters and class-validator constraints, missing from 0.1.7 (149 core differences), are supported since
+  0.2.1. It generates the same document as main; its one extra line is the dependency, installed from
+  npmjs.com since 0.3.0 without a token or an `.npmrc`. It also measures like main: npm's install now puts the
+  native binary in place of the Node launcher that cost 0.2.1 about 30 ms and 44 MB (52 ms, 52 MB).
 - **@nestjs/swagger** is the most correct with moderate effort, thanks to its CLI plugin, but needs a build
   (`nest build`) and boots the app, which makes it, with nestia, the slowest pipeline after tspec.
 - **nestjs-zod** is @nestjs/swagger with Zod request DTOs: it keeps the whole setup of the @nestjs/swagger

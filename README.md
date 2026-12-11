@@ -18,8 +18,8 @@ Run on an Apple M4, Node 26 (5 measured runs after one warm-up). Lower is better
 
 | Tool | Version | Lines changed | Core differences | All differences | Time (median) | Peak RSS |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| nestoa (unreleased main) | main@2c57103 | **30** | **0** | **0** | **23 ms** | **8 MB** |
-| nestoa | 0.2.1 | 33 | **0** | **0** | 52 ms | 52 MB |
+| nestoa (unreleased main) | main@d2bae06 | **30** | **0** | **0** | **23 ms** | **8 MB** |
+| nestoa | 0.3.1 | 31 | **0** | **0** | **23 ms** | 9 MB |
 | nest-openapi-gen | 1.0.20 (patched) | 92 | 1246 | 2394 | 2.61 s | 412 MB |
 | tspec | 0.2.11 | 153 | 1023 | 1717 | 19.88 s | 802 MB |
 | @nestjs/swagger | 11.4.8 | 170 | **0** | 22 | 2.30 s | 462 MB |

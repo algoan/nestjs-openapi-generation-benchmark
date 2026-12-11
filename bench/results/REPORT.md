@@ -1,6 +1,6 @@
 # NestJS OpenAPI and AsyncAPI generators benchmark
 
-Generated on 2026-12-11T05:36:05.325Z — 10 × Apple M4, darwin/arm64, Node v26.13.0.
+Generated on 2026-12-11T23:24:02.493Z — 10 × Apple M4, darwin/arm64, Node v26.13.0.
 
 Lower is better everywhere; `(#n)` is the rank among the tools of a specification. See docs/methodology.md for the methodology.
 
@@ -14,7 +14,7 @@ Lower is better everywhere; `(#n)` is the rank among the tools of a specificatio
 | **@nestia/sdk** | 11.3.4 | compiler | 291 (#7) | 10 (#10) | 92 (#10) | 2.94 s (#12) | 674 MB (#12) |
 | **@nestjs/swagger** | 11.4.8 | runtime | 170 (#5) | 0 (#1) | 22 (#8) | 2.30 s (#9) | 462 MB (#10) |
 | **nestjs-zod** | 5.5.0 | runtime | 689 (#12) | 51 (#11) | 64 (#9) | 2.49 s (#10) | 491 MB (#11) |
-| **nestoa** | 0.2.1 | static | 33 (#2) | 0 (#2) | 0 (#1) | 52 ms (#2) | 52 MB (#2) |
+| **nestoa** | 0.3.1 | static | 31 (#2) | 0 (#2) | 0 (#1) | 23 ms (#2) | 9 MB (#2) |
 | **nestoa (unreleased main)** | main@d2bae06 | static | 30 (#1) | 0 (#3) | 0 (#2) | 23 ms (#1) | 8 MB (#1) |
 | **swagger-jsdoc** | 6.3.0 | static | 1505 (#13) | 0 (#4) | 0 (#3) | 104 ms (#3) | 84 MB (#3) |
 | **ts-oas** | 0.6.1 | static | 513 (#9) | 3 (#8) | 4 (#7) | 844 ms (#7) | 390 MB (#6) |
@@ -37,7 +37,7 @@ Lower is better everywhere; `(#n)` is the rank among the tools of a specificatio
 | @nestia/sdk | 15 | 3 | 11 / 83 | 258 | 33 | +221 −70 | `@nestia/core`, `@nestia/sdk`, `ts-patch`, `typia` | +62 MB | +71 MB |
 | @nestjs/swagger | 26 | 2 | 24 / 83 | 157 | 13 | +154 −16 | `@nestjs/swagger` | +159 MB | +23 MB |
 | nestjs-zod | 40 | 6 | 38 / 83 | 672 | 17 | +379 −310 | `@nestjs/swagger`, `nestjs-zod`, `zod` | +168 MB | +32 MB |
-| nestoa | 8 | 2 | 5 / 83 | 14 | 19 | +30 −3 | `@algoan/nestoa` | +149 MB | 0 MB |
+| nestoa | 7 | 1 | 5 / 83 | 14 | 17 | +28 −3 | `nestoa` | +164 MB | 0 MB |
 | nestoa (unreleased main) | 6 | 1 | 5 / 83 | 14 | 16 | +27 −3 | – | +161 MB | 0 MB |
 | swagger-jsdoc | 43 | 1 | 41 / 83 | 1429 | 76 | +1505 −0 | `swagger-jsdoc` | +147 MB | 0 MB |
 | ts-oas | 18 | 7 | 16 / 83 | 489 | 24 | +513 −0 | `ts-oas` | +142 MB | 0 MB |
@@ -118,7 +118,7 @@ Recall (share of the expected facts found) per category:
 | nestjs-zod | `build` | 1.99 s | 1.96 s – 4.97 s | 2.59 s | 491 MB |
 | nestjs-zod | `generate` | 510 ms | 460 ms – 1.40 s | 460 ms | 151 MB |
 | nestjs-zod | **total** | **2.49 s** |  | 3.08 s | 491 MB |
-| nestoa | `generate` | 52 ms | 51 ms – 53 ms | 30 ms | 52 MB |
+| nestoa | `generate` | 23 ms | 22 ms – 25 ms | 0 ms | 9 MB |
 | nestoa (unreleased main) | `generate` | 23 ms | 22 ms – 23 ms | 0 ms | 8 MB |
 | swagger-jsdoc | `generate` | 104 ms | 103 ms – 117 ms | 120 ms | 84 MB |
 | ts-oas | `generate` | 844 ms | 817 ms – 851 ms | 1.59 s | 390 MB |
@@ -281,12 +281,12 @@ Differences: [`bench/results/nestjs-zod/differences.md`](nestjs-zod/differences.
 
 ### nestoa (`variants/nestoa`)
 
-- Published @algoan/nestoa 0.2.1 (latest on GitHub Packages), configured from its documentation. It is the commit benchmarked by the nestoa-main variant, which this variant now matches: same configuration, annotations and document.
+- Published nestoa 0.3.1 (latest on npmjs.com, where nestoa is published since 0.3.0; also on GitHub Packages as @algoan/nestoa), configured from its documentation. 0.3.1 is commit 3730c96 of algoan/nestoa: the v0.3.0 release, main@d2bae06, benchmarked by the nestoa-main variant, plus one fix (algoan/nestoa#112: never, undefined and void are no longer written as a null schema) that this app does not exercise. Same configuration, annotations and document as nestoa-main.
 - Configuration only, plus JSDoc: nestoa.config.json sets decoratorAliases for @User (user) and @PaginationParams (the page/limit/filter/sort query params it reads, limit named by its perPageName option), and errorResponses.schema to the app's HttpError; the v1 global prefix is detected by itself, although setGlobalPrefix is called in src/setup.ts with an imported constant.
 - Handler return types are not inferred: a handler without one is documented with an empty 200, with a warning under --strict. 3 return types were added.
 - Errors thrown in services (404/409 of books) and the 400 of the pagination decorator need @throws JSDoc tags (8 lines): only the handler's own body is scanned, and a decorator alias cannot declare the errors it throws. The 401/403/400/404 coming from guards, @Roles, @Body validation and ParseObjectIdPipe are found automatically.
-- Compared with nestoa-main, the only extra lines are the dependency and the .npmrc pointing @algoan at GitHub Packages.
-- Measured through node_modules/.bin/nestoa, the entry point users run: it is a Node launcher (bin/nestoa.js) that spawns the native binary, and the peak RSS reported is that of the Node process. Node accounts for about 30 ms and 38 MB of the gap with nestoa-main: run directly with /usr/bin/time -l on the Apple M4, the launcher takes 40–50 ms and 46.6 MB, the 0.2.1 native binary 10–20 ms and 7.9 MB, and nestoa-main 10 ms and 8.0 MB (0.1.7 had the same overhead).
+- Compared with nestoa-main, the only extra line is the dependency: installed from npmjs.com, it needs neither a token nor an .npmrc (up to 0.2.1, an .npmrc pointed @algoan at GitHub Packages).
+- Measured through node_modules/.bin/nestoa, the entry point users run. Since 0.3.0, the package's postinstall puts the native binary in place of its Node launcher (bin/nestoa.js) when npm installs it on macOS or Linux, so it measures like nestoa-main: run directly with /usr/bin/time -l on the Apple M4, 10–20 ms and 8.9 MB. Up to 0.2.1, the launcher spawned the binary and Node added about 30 ms and 44 MB (52 ms and 52 MB). npm 11.20 lists that postinstall among the install scripts not covered by allowScripts, but still runs it; where install scripts are skipped, with pnpm or Yarn, or on Windows, the launcher stays.
 
 Differences: [`bench/results/nestoa/differences.md`](nestoa/differences.md)
 
@@ -300,7 +300,7 @@ Differences: [`bench/results/nestoa-asyncapi/differences.md`](nestoa-asyncapi/di
 
 ### nestoa (unreleased main) (`variants/nestoa-main`)
 
-- Unreleased: built from the main branch of algoan/nestoa by bench/scripts/build-nestoa-main.sh; compare with the nestoa variant for the published release (main@00c0442 is the v0.2.1 release).
+- Unreleased: built from the main branch of algoan/nestoa by bench/scripts/build-nestoa-main.sh; compare with the nestoa variant for the published release (main@d2bae06 is the v0.3.0 release, and v0.3.1 adds one fix to it).
 - Configuration only, plus JSDoc: nestoa.config.json sets decoratorAliases for @User (user) and @PaginationParams (the page/limit/filter/sort query params it reads, limit named by its perPageName option), and errorResponses.schema to the app's HttpError; the v1 global prefix is detected by itself, although setGlobalPrefix is called in src/setup.ts with an imported constant.
 - Handler return types are not inferred: a handler without one is documented with an empty 200, with a warning under --strict. 3 return types were added.
 - Errors thrown in services (404/409 of books) and the 400 of the pagination decorator need @throws JSDoc tags (8 lines): only the handler's own body is scanned, and a decorator alias cannot declare the errors it throws. The 401/403/400/404 coming from guards, @Roles, @Body validation and ParseObjectIdPipe are found automatically.
