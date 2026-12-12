@@ -6,7 +6,7 @@
 set -eu
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 REPO="${NESTOA_REPO:-https://github.com/algoan/nestoa.git}"
-REF="${NESTOA_REF:-d2bae06}"
+REF="${NESTOA_REF:-133ec50}"
 BIN="${NESTOA_BIN:-nestoa-main}"
 SRC="$ROOT/.tools/$BIN-src"
 
