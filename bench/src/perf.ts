@@ -8,13 +8,13 @@ import { spawnSync } from 'node:child_process';
 import { platform } from 'node:os';
 import type { Step, Variant } from './variants.ts';
 
-export interface Sample {
+interface Sample {
   wallMs: number;
   cpuMs: number;
   maxRssMb: number;
 }
 
-export interface Stats {
+interface Stats {
   median: number;
   mean: number;
   min: number;
@@ -22,7 +22,7 @@ export interface Stats {
   stddev: number;
 }
 
-export interface StepResult {
+interface StepResult {
   name: string;
   command: string;
   wallMs: Stats;
@@ -39,7 +39,7 @@ export interface PerfResult {
 
 const IS_MAC: boolean = platform() === 'darwin';
 
-export const stats = (values: number[]): Stats => {
+const stats = (values: number[]): Stats => {
   const sorted: number[] = [...values].sort((a: number, b: number): number => a - b);
   const mean: number = values.reduce((a: number, b: number): number => a + b, 0) / values.length;
   const middle: number = Math.floor(sorted.length / 2);

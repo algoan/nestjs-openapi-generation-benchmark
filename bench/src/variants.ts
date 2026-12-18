@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-export const ROOT: string = resolve(import.meta.dirname, '../..');
+const ROOT: string = resolve(import.meta.dirname, '../..');
 export const APP_DIR: string = join(ROOT, 'app');
-export const VARIANTS_DIR: string = join(ROOT, 'variants');
+const VARIANTS_DIR: string = join(ROOT, 'variants');
 export const EXPECTED_FILE: string = join(ROOT, 'expected/openapi.yaml');
 export const EXPECTED_ASYNCAPI_FILE: string = join(ROOT, 'expected/asyncapi.yaml');
 export const RESULTS_DIR: string = join(ROOT, 'bench/results');

@@ -24,7 +24,7 @@ const IGNORED_NAMES: Set<string> = new Set([
   'tsconfig.build.tsbuildinfo',
 ]);
 
-export interface FileChange {
+interface FileChange {
   file: string;
   status: 'added' | 'removed' | 'modified';
   added: number;

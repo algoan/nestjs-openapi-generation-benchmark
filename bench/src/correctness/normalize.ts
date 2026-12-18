@@ -6,7 +6,7 @@
 
 export type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-export const HTTP_METHODS: string[] = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
+const HTTP_METHODS: string[] = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
 
 /** Canonical schema */
 export interface Schema {
@@ -359,13 +359,13 @@ const serverPrefix = (doc: Json): string => {
 };
 
 /** `/a//b/` → `/a/b` and `{id}` names kept */
-export const normalizePath = (path: string): string => {
+const normalizePath = (path: string): string => {
   const clean: string = `/${path.split('/').filter((part: string): boolean => part !== '').join('/')}`;
 
   return clean.replace(/:(\w+)/g, '{$1}');
 };
 
-export const isAny = (schema: Schema): boolean =>
+const isAny = (schema: Schema): boolean =>
   schema.types.length === 0 &&
   schema.enum === undefined &&
   schema.properties === undefined &&
@@ -396,7 +396,7 @@ const mergeEnumBranches = (branches: Schema[]): Schema[] => {
 };
 
 /** Intersection of two schemas, as produced by `allOf` */
-export const mergeSchemas = (a: Schema, b: Schema): Schema => {
+const mergeSchemas = (a: Schema, b: Schema): Schema => {
   if (isAny(a) && a.unresolved === undefined) {
     return { ...b, description: b.description ?? a.description, constraints: { ...a.constraints, ...b.constraints } };
   }
