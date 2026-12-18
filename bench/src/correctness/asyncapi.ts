@@ -15,7 +15,7 @@ export const ASYNCAPI_CATEGORIES: Category[] = ['operations', 'payloads', 'const
 /** What a generated consumer or producer relies on */
 export const ASYNCAPI_CORE_CATEGORIES: Category[] = ['operations', 'payloads'];
 
-export interface AsyncOperation {
+interface AsyncOperation {
   action: string;
   address: string;
   docs?: string;
@@ -25,7 +25,7 @@ export interface AsyncOperation {
 
 const OPENAPI_30_FORMAT: RegExp = /^application\/vnd\.oai\.openapi(\+json|\+yaml)?(;version=3\.0(\.\d+)?)?$/;
 
-export class AsyncApiNormalizer {
+class AsyncApiNormalizer {
   private readonly doc: Json;
   private readonly normalizer: Normalizer;
 

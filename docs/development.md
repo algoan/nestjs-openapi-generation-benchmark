@@ -26,6 +26,7 @@ commit that merged its AsyncAPI generation ([algoan/nestoa#76](https://github.co
 ```sh
 npm run setup              # install the harness, the app and every variant
 npm run test:contract      # check expected/openapi.yaml and expected/asyncapi.yaml against the running app
+npm run knip               # unused files, dependencies and exports of app/ and bench/ (see knip.jsonc)
 npm run bench              # all three grades, every tool → bench/results/REPORT.md
 npm run bench:correctness  # ease + correctness only (no timing)
 node bench/src/cli.ts run --only nestoa,tsoa --runs 10
@@ -39,9 +40,11 @@ The [check workflow](../.github/workflows/check.yml) makes sure a pull request, 
 in particular, breaks nothing. Each variant it touches (every variant when it changes `bench/` or `expected/`)
 goes through `bench/scripts/check-variant.sh`: `npm ci`, generation, `check` against the document of
 `bench/results` (fails on a generation error or on more differences in any category), then the contract test of
-the app in the variant. When `app/` changes, the app is built and its contract test is run. `All checks` sums
-the jobs up. The refresh workflow (below) runs it on the branch of its pull requests, which trigger no
-workflow by themselves. To check a variant locally (it rewrites its results):
+the app in the variant. When `app/` changes, the app is built and its contract test is run.
+[knip](https://knip.dev) checks `app/` and `bench/` for unused files, dependencies and exports; the variants are
+left out, and the findings in `app/` are ignored in `knip.jsonc` rather than fixed, since any change to `app/`
+changes the ease-of-use grade of every variant. `All checks` sums the jobs up. The refresh workflow (below) runs
+it on the branch of its pull requests, which trigger no workflow by themselves. To check a variant locally (it rewrites its results):
 
 ```sh
 bench/scripts/check-variant.sh nestjs-swagger

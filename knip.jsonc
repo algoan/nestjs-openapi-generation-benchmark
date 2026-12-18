@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Each variant is a modified copy of app/, measured as such: knip does not apply to them
+  "ignore": ["variants/**"],
+  "workspaces": {
+    ".": {},
+    // Changing app/ changes the ease-of-use grade of every variant: its findings are ignored rather than fixed
+    "app": {
+      "entry": ["src/main.ts", "test/**/*.e2e-spec.ts"],
+      "ignoreDependencies": ["@nestjs/schematics", "express", "ts-node"],
+      "ignoreExportsUsedInFile": true
+    },
+    "bench": {
+      "ignoreBinaries": ["oasdiff"]
+    }
+  }
+}

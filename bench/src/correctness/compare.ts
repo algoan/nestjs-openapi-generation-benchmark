@@ -202,7 +202,7 @@ const operationFacts = (op: Operation, out: Fact[], guide?: Operation): void => 
 
 // ------------------------------------------------------------------ comparison
 
-export const normalizeText = (text: string): string =>
+const normalizeText = (text: string): string =>
   text
     .toLowerCase()
     .replace(/\s+/g, ' ')
