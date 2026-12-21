@@ -8,10 +8,10 @@
     "app": {
       "entry": ["src/main.ts", "test/**/*.e2e-spec.ts"],
       "ignoreDependencies": ["@nestjs/schematics", "express", "ts-node"],
-      "ignoreExportsUsedInFile": true
+      "ignoreExportsUsedInFile": true,
     },
     "bench": {
-      "ignoreBinaries": ["oasdiff"]
-    }
-  }
+      "ignoreBinaries": ["oasdiff"],
+    },
+  },
 }

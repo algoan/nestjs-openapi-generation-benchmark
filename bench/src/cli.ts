@@ -9,14 +9,16 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writ
 import { arch, cpus, platform } from 'node:os';
 import { extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
+
 import { parse } from 'yaml';
+
 import { checkRegression } from './check.ts';
 import { isAsyncApi } from './correctness/asyncapi.ts';
 import type { Comparison } from './correctness/compare.ts';
 import { measureEase } from './ease.ts';
+import { renderHtml } from './html.ts';
 import { runOasdiff } from './oasdiff.ts';
 import { measurePerf, runShell } from './perf.ts';
-import { renderHtml } from './html.ts';
 import { renderDifferences, renderReport } from './report.ts';
 import type { BenchResult, VariantResult } from './report.ts';
 import { SPECS, specOf } from './specs.ts';
@@ -55,7 +57,9 @@ const generateOnce = (variant: Variant): void => {
     }
     const res = runShell(command, variant.dir);
     if (res.status !== 0) {
-      throw new Error(`"${command}" failed (exit ${res.status}):\n${res.stdout.slice(-3000)}\n${res.stderr.slice(-3000)}`);
+      throw new Error(
+        `"${command}" failed (exit ${res.status}):\n${res.stdout.slice(-3000)}\n${res.stderr.slice(-3000)}`,
+      );
     }
   }
 };
@@ -100,7 +104,8 @@ const benchVariant = (variant: Variant, previous?: VariantResult): VariantResult
     if (spec === 'openapi') {
       // oasdiff does not apply `servers` to the paths: pass the prefix the comparator applied
       const generated = readDocument(outputFile) as { servers?: { url?: string }[] };
-      const serverPrefix: string | undefined = generated.servers?.[0]?.url?.replace(/^[a-z]+:\/\/[^/]+/i, '').replace(/\/$/, '') || undefined;
+      const serverPrefix: string | undefined =
+        generated.servers?.[0]?.url?.replace(/^[a-z]+:\/\/[^/]+/i, '').replace(/\/$/, '') || undefined;
       result.oasdiff = runOasdiff(definition.expectedFile, outputFile, comparison.addedPrefix ?? serverPrefix);
     }
     writeFileSync(join(outDir, 'differences.md'), renderDifferences(result, differences));
@@ -128,7 +133,9 @@ const main = (): void => {
   if (command === 'compare') {
     const comparison: Comparison = compareWithExpected(readDocument(arg));
     for (const d of comparison.differences) {
-      console.log(`${d.category}: ${d.kind} ${d.key}${d.expected === undefined ? '' : ` expected=${d.expected}`}${d.actual === undefined ? '' : ` actual=${d.actual}`}`);
+      console.log(
+        `${d.category}: ${d.kind} ${d.key}${d.expected === undefined ? '' : ` expected=${d.expected}`}${d.actual === undefined ? '' : ` actual=${d.actual}`}`,
+      );
     }
     console.table(comparison.categories);
     console.log(`core: ${comparison.core.differences} differences, total: ${comparison.total.differences}`);
@@ -138,7 +145,8 @@ const main = (): void => {
 
   if (command === 'check') {
     const candidate: unknown = readDocument(arg);
-    const baseline: Comparison | undefined = values.baseline === undefined ? undefined : compareWithExpected(readDocument(values.baseline));
+    const baseline: Comparison | undefined =
+      values.baseline === undefined ? undefined : compareWithExpected(readDocument(values.baseline));
     const { regressed, markdown } = checkRegression(compareWithExpected(candidate), baseline);
     const verdict: string = regressed
       ? 'More differences with the expected document than the baseline.'
@@ -163,7 +171,12 @@ const main = (): void => {
   if (command === 'install') {
     for (const variant of variants) {
       log(`Installing ${variant.name}`);
-      const res = runShell(existsSync(join(variant.dir, 'package-lock.json')) ? 'npm ci --no-audit --no-fund' : 'npm install --no-audit --no-fund', variant.dir);
+      const res = runShell(
+        existsSync(join(variant.dir, 'package-lock.json'))
+          ? 'npm ci --no-audit --no-fund'
+          : 'npm install --no-audit --no-fund',
+        variant.dir,
+      );
       if (res.status !== 0) {
         log(res.stderr);
         throw new Error(`npm install failed for ${variant.name}`);
@@ -178,7 +191,9 @@ const main = (): void => {
   }
 
   const resultsFile: string = join(RESULTS_DIR, 'results.json');
-  const last: BenchResult | undefined = existsSync(resultsFile) ? (JSON.parse(readFileSync(resultsFile, 'utf8')) as BenchResult) : undefined;
+  const last: BenchResult | undefined = existsSync(resultsFile)
+    ? (JSON.parse(readFileSync(resultsFile, 'utf8')) as BenchResult)
+    : undefined;
   const previous: VariantResult[] = last?.variants ?? [];
   const bench: BenchResult = {
     date: new Date().toISOString(),
@@ -196,7 +211,12 @@ const main = (): void => {
 
   for (const variant of variants) {
     log(`${variant.name} (${variant.config.tool})`);
-    bench.variants.push(benchVariant(variant, previous.find((r: VariantResult): boolean => r.name === variant.name)));
+    bench.variants.push(
+      benchVariant(
+        variant,
+        previous.find((r: VariantResult): boolean => r.name === variant.name),
+      ),
+    );
   }
   bench.variants.sort((a: VariantResult, b: VariantResult): number => a.name.localeCompare(b.name));
 

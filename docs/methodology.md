@@ -6,21 +6,21 @@ A generic pet-shelter API (shelters, cats, dogs, adoptions, and a public catalog
 like the Algoan backend services (`backend`, `analysis-manager`, `connect-backend`, `console-backend`),
 with the private `@algoan/*` libraries replaced by small local equivalents in `app/src/core`:
 
-| Pattern | Where |
-| --- | --- |
-| Mongoose `@Schema`/`@Prop` models used as response types, `HydratedDocument`, sub-documents, inheritance (`Cat extends Animal`) | `*/models/*.model.ts` |
-| class-validator DTOs with nested `@ValidateNested` + `@Type`, enums, constraints | `*/dto/*.dto.ts` |
-| `@nestjs/mapped-types` (`PartialType`, `OmitType`) | `UpdateShelterDto`, `UpdateCatDto`, `ReplaceBookDto` |
-| Nested resources and `ParseObjectIdPipe` | `shelters/:shelterId/cats/:catId` … |
-| Global `AuthGuard` + `RoleGuard` (Keycloak-like), `@Roles()` on handlers or controllers, `@Unprotected()` | `core/auth` |
-| Custom param decorators: `@User()` (caller identity), `@PaginationParams()` (reads `page`, `limit`, `filter`, `sort`) | `core/decorators`, `core/pagination` |
-| `PaginationBodyInterceptor` turning `DataToPaginate<T>` into `{ resources, pagination }` | `core/pagination` |
-| Global `HttpExceptionFilter` producing `{ code, message, status }` | `core/filters` |
-| `@Log()` side-effect interceptor, `@HttpCode`, `@Header('Content-Type', 'text/csv')`, `@Headers()`, `DefaultValuePipe`/`ParseBoolPipe`/`ParseIntPipe`/`ParseEnumPipe`, `@Query()` DTOs | controllers |
-| Handlers without a return type (inferred from the service), interface and union (`Cat \| Dog`) return types | controllers |
-| `setGlobalPrefix('v1')` outside of `main.ts` | `src/setup.ts` |
-| JSDoc on handlers, DTO and model properties, `@internal` fields stripped by a `toJSON` transform | everywhere |
-| Pub/Sub events: `@EventPattern` handlers (string, enum member, array of topics, `@Payload('key')`), `ClientProxy.emit` in services through a local Pub/Sub client; none of them may appear in the OpenAPI document | `events/`, `core/pubsub`, services |
+| Pattern                                                                                                                                                                                                            | Where                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Mongoose `@Schema`/`@Prop` models used as response types, `HydratedDocument`, sub-documents, inheritance (`Cat extends Animal`)                                                                                    | `*/models/*.model.ts`                                |
+| class-validator DTOs with nested `@ValidateNested` + `@Type`, enums, constraints                                                                                                                                   | `*/dto/*.dto.ts`                                     |
+| `@nestjs/mapped-types` (`PartialType`, `OmitType`)                                                                                                                                                                 | `UpdateShelterDto`, `UpdateCatDto`, `ReplaceBookDto` |
+| Nested resources and `ParseObjectIdPipe`                                                                                                                                                                           | `shelters/:shelterId/cats/:catId` …                  |
+| Global `AuthGuard` + `RoleGuard` (Keycloak-like), `@Roles()` on handlers or controllers, `@Unprotected()`                                                                                                          | `core/auth`                                          |
+| Custom param decorators: `@User()` (caller identity), `@PaginationParams()` (reads `page`, `limit`, `filter`, `sort`)                                                                                              | `core/decorators`, `core/pagination`                 |
+| `PaginationBodyInterceptor` turning `DataToPaginate<T>` into `{ resources, pagination }`                                                                                                                           | `core/pagination`                                    |
+| Global `HttpExceptionFilter` producing `{ code, message, status }`                                                                                                                                                 | `core/filters`                                       |
+| `@Log()` side-effect interceptor, `@HttpCode`, `@Header('Content-Type', 'text/csv')`, `@Headers()`, `DefaultValuePipe`/`ParseBoolPipe`/`ParseIntPipe`/`ParseEnumPipe`, `@Query()` DTOs                             | controllers                                          |
+| Handlers without a return type (inferred from the service), interface and union (`Cat \| Dog`) return types                                                                                                        | controllers                                          |
+| `setGlobalPrefix('v1')` outside of `main.ts`                                                                                                                                                                       | `src/setup.ts`                                       |
+| JSDoc on handlers, DTO and model properties, `@internal` fields stripped by a `toJSON` transform                                                                                                                   | everywhere                                           |
+| Pub/Sub events: `@EventPattern` handlers (string, enum member, array of topics, `@Payload('key')`), `ClientProxy.emit` in services through a local Pub/Sub client; none of them may appear in the OpenAPI document | `events/`, `core/pubsub`, services                   |
 
 29 HTTP operations, 7 Pub/Sub operations, 83 source files. `cd app && npm start` runs it (needs MongoDB on `MONGODB_URI`).
 
@@ -77,16 +77,16 @@ difference, and so does a wrong success status code.
 
 Facts are grouped in categories, so a tool is not judged on what it was never meant to do:
 
-| Category | Facts |
-| --- | --- |
-| `operations` | the operation exists (method + path) |
-| `parameters` | path, query and header parameters: presence, `required`, type, enum, format |
-| `requestBody` | presence, `required`, media type, schema (types, properties, `required`, enums, `date-time`) |
-| `responses` | success status code, media type, schema |
-| `errors` | `4xx` responses and their schema |
+| Category      | Facts                                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `operations`  | the operation exists (method + path)                                                                                  |
+| `parameters`  | path, query and header parameters: presence, `required`, type, enum, format                                           |
+| `requestBody` | presence, `required`, media type, schema (types, properties, `required`, enums, `date-time`)                          |
+| `responses`   | success status code, media type, schema                                                                               |
+| `errors`      | `4xx` responses and their schema                                                                                      |
 | `constraints` | `minimum`/`maximum`, `minLength`/`maxLength`, `minItems`/`maxItems`, `default`, `integer` vs `number`, `email` format |
-| `security` | whether the operation requires the bearer token |
-| `docs` | summaries and descriptions from the JSDoc (recall only: the expected text must appear) |
+| `security`    | whether the operation requires the bearer token                                                                       |
+| `docs`        | summaries and descriptions from the JSDoc (recall only: the expected text must appear)                                |
 
 **Core** = operations + parameters + request bodies + success responses: what a generated client relies on.
 The [oasdiff](https://github.com/oasdiff/oasdiff) changelog from the expected document to the generated
@@ -97,12 +97,12 @@ For AsyncAPI, both documents (2.x or 3.x) are read as the operations of the appl
 (`send` or `receive`; 2.x `publish` is `receive` and `subscribe` is `send`) on a channel address, with the
 payload of its messages, flattened into facts the same way. Channel, operation and message ids are ignored.
 
-| Category | Facts |
-| --- | --- |
-| `operations` | the operation exists (action + channel address) |
-| `payloads` | the message payload: types, properties, `required`, enums, `date-time` |
-| `constraints` | same as for OpenAPI |
-| `docs` | operation summaries (the handlers' JSDoc) and property descriptions, recall only |
+| Category      | Facts                                                                            |
+| ------------- | -------------------------------------------------------------------------------- |
+| `operations`  | the operation exists (action + channel address)                                  |
+| `payloads`    | the message payload: types, properties, `required`, enums, `date-time`           |
+| `constraints` | same as for OpenAPI                                                              |
+| `docs`        | operation summaries (the handlers' JSDoc) and property descriptions, recall only |
 
 **Core** = operations + payloads: what a generated consumer or producer relies on.
 

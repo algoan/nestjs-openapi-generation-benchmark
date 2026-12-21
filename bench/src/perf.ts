@@ -6,6 +6,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { platform } from 'node:os';
+
 import type { Step, Variant } from './variants.ts';
 
 interface Sample {
@@ -103,13 +104,11 @@ export const measurePerf = (variant: Variant, runs: number, warmup: number, log:
     log(run < 0 ? 'warmup' : `run ${run + 1}/${runs}`);
   }
 
-  const totals: Sample[] = samples[0].map(
-    (_: Sample, run: number): Sample => ({
-      wallMs: samples.reduce((acc: number, s: Sample[]): number => acc + s[run].wallMs, 0),
-      cpuMs: samples.reduce((acc: number, s: Sample[]): number => acc + s[run].cpuMs, 0),
-      maxRssMb: Math.max(...samples.map((s: Sample[]): number => s[run].maxRssMb)),
-    }),
-  );
+  const totals: Sample[] = samples[0].map((_: Sample, run: number): Sample => ({
+    wallMs: samples.reduce((acc: number, s: Sample[]): number => acc + s[run].wallMs, 0),
+    cpuMs: samples.reduce((acc: number, s: Sample[]): number => acc + s[run].cpuMs, 0),
+    maxRssMb: Math.max(...samples.map((s: Sample[]): number => s[run].maxRssMb)),
+  }));
   const toStats = (list: Sample[]) => ({
     wallMs: stats(list.map((s: Sample): number => s.wallMs)),
     cpuMs: stats(list.map((s: Sample): number => s.cpuMs)),

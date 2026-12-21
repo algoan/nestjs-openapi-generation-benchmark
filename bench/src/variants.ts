@@ -59,7 +59,11 @@ export const loadVariants = (only?: string[]): Variant[] => {
     .map((entry): Variant => {
       const dir: string = join(VARIANTS_DIR, entry.name);
 
-      return { name: entry.name, dir, config: JSON.parse(readFileSync(join(dir, 'bench.json'), 'utf8')) as VariantConfig };
+      return {
+        name: entry.name,
+        dir,
+        config: JSON.parse(readFileSync(join(dir, 'bench.json'), 'utf8')) as VariantConfig,
+      };
     })
     .sort((a: Variant, b: Variant): number => a.name.localeCompare(b.name));
 };

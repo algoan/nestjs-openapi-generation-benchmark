@@ -75,17 +75,17 @@ services are `send` operations. Priority order:
 }
 ```
 
-| Field | Meaning |
-| --- | --- |
-| `tool` | Display name |
-| `spec` | `openapi` (default) or `asyncapi`: the specification of `output` |
-| `packages` | npm packages of the tool (their installed versions are reported) |
-| `approach` | `runtime` (boots the app / reads reflection metadata), `static` (parses the sources), `compiler` (TypeScript transform) |
-| `output` | Generated document (JSON or YAML), relative to the variant |
-| `clean` | Run before each measured run: remove every build artefact and generated file, so each run starts from the sources |
-| `steps` | Every command needed to go from the sources to `output` (include the compilation when the tool needs compiled code) |
-| `generated` | Other generated files or directories (excluded from the ease-of-use diff) |
-| `notes` | Limitations met, workarounds, what the tool could not express — shown in the report |
+| Field       | Meaning                                                                                                                 |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `tool`      | Display name                                                                                                            |
+| `spec`      | `openapi` (default) or `asyncapi`: the specification of `output`                                                        |
+| `packages`  | npm packages of the tool (their installed versions are reported)                                                        |
+| `approach`  | `runtime` (boots the app / reads reflection metadata), `static` (parses the sources), `compiler` (TypeScript transform) |
+| `output`    | Generated document (JSON or YAML), relative to the variant                                                              |
+| `clean`     | Run before each measured run: remove every build artefact and generated file, so each run starts from the sources       |
+| `steps`     | Every command needed to go from the sources to `output` (include the compilation when the tool needs compiled code)     |
+| `generated` | Other generated files or directories (excluded from the ease-of-use diff)                                               |
+| `notes`     | Limitations met, workarounds, what the tool could not express — shown in the report                                     |
 
 ## 4. Iterate
 

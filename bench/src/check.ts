@@ -15,7 +15,11 @@ const LIST_LIMIT: number = 50;
 
 const describe = (d: Difference): string => {
   const detail: string =
-    d.kind === 'mismatch' ? ` — expected \`${d.expected}\`, got \`${d.actual}\`` : d.kind === 'missing' ? ` — expected \`${d.expected}\`` : ` — got \`${d.actual}\``;
+    d.kind === 'mismatch'
+      ? ` — expected \`${d.expected}\`, got \`${d.actual}\``
+      : d.kind === 'missing'
+        ? ` — expected \`${d.expected}\``
+        : ` — got \`${d.actual}\``;
 
   return `- ${d.category}: **${d.kind}** \`${d.key}\`${detail}`;
 };
@@ -56,12 +60,17 @@ const delta = (before: number, after: number): string => {
 export const checkRegression = (candidate: Comparison, baseline?: Comparison): CheckResult => {
   const categories: Category[] = Object.keys(candidate.categories);
   const rows: [string, CategoryScore, CategoryScore | undefined][] = [
-    ...categories.map((c: Category): [string, CategoryScore, CategoryScore | undefined] => [c, candidate.categories[c], baseline?.categories[c]]),
+    ...categories.map((c: Category): [string, CategoryScore, CategoryScore | undefined] => [
+      c,
+      candidate.categories[c],
+      baseline?.categories[c],
+    ]),
     ['**core**', candidate.core, baseline?.core],
     ['**total**', candidate.total, baseline?.total],
   ];
   const regressed: boolean =
-    baseline !== undefined && categories.some((c: Category): boolean => candidate.categories[c].differences > baseline.categories[c].differences);
+    baseline !== undefined &&
+    categories.some((c: Category): boolean => candidate.categories[c].differences > baseline.categories[c].differences);
 
   const lines: string[] = [];
   if (baseline === undefined) {
@@ -72,7 +81,9 @@ export const checkRegression = (candidate: Comparison, baseline?: Comparison): C
   } else {
     lines.push('| Category | Expected facts | Baseline | Candidate | Δ |', '| --- | ---: | ---: | ---: | ---: |');
     for (const [name, score, base] of rows) {
-      lines.push(`| ${name} | ${score.expected} | ${base?.differences} | ${score.differences} | ${delta(base?.differences ?? 0, score.differences)} |`);
+      lines.push(
+        `| ${name} | ${score.expected} | ${base?.differences} | ${score.differences} | ${delta(base?.differences ?? 0, score.differences)} |`,
+      );
     }
   }
   lines.push('');

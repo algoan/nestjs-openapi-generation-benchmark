@@ -4,6 +4,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+
 import { APP_DIR } from './variants.ts';
 import type { Variant } from './variants.ts';
 
@@ -76,7 +77,9 @@ const listFiles = (root: string, ignored: Set<string>): string[] => {
 
 /** `git diff --numstat` works outside of a repository with --no-index */
 const numstat = (a: string, b: string): { added: number; removed: number } => {
-  const res = spawnSync('git', ['diff', '--no-index', '--numstat', '--ignore-cr-at-eol', '--', a, b], { encoding: 'utf8' });
+  const res = spawnSync('git', ['diff', '--no-index', '--numstat', '--ignore-cr-at-eol', '--', a, b], {
+    encoding: 'utf8',
+  });
   const line: string = res.stdout.trim().split('\n')[0] ?? '';
   const [added, removed] = line.split('\t');
 

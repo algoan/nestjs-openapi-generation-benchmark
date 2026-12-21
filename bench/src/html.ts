@@ -18,13 +18,34 @@ const fmtMs = (v: number): string => (v >= 1000 ? `${(v / 1000).toFixed(2)} s` :
 
 const metricsOf = (definition: SpecDefinition): Metric[] => [
   { title: 'Ease of use', subtitle: 'Lines changed in the app', value: (r) => r.ease?.linesChanged, format: String },
-  { title: 'Correctness — core', subtitle: `Differences: ${definition.coreHelp}`, value: (r) => r.correctness?.core.differences, format: String },
-  { title: 'Correctness — all', subtitle: `Differences: ${definition.allHelp}`, value: (r) => r.correctness?.total.differences, format: String },
-  { title: 'Speed', subtitle: 'Median wall time, sources → document', value: (r) => r.perf?.total.wallMs.median, format: fmtMs },
-  { title: 'Memory', subtitle: 'Median peak RSS', value: (r) => r.perf?.total.maxRssMb.median, format: (v) => `${Math.round(v)} MB` },
+  {
+    title: 'Correctness — core',
+    subtitle: `Differences: ${definition.coreHelp}`,
+    value: (r) => r.correctness?.core.differences,
+    format: String,
+  },
+  {
+    title: 'Correctness — all',
+    subtitle: `Differences: ${definition.allHelp}`,
+    value: (r) => r.correctness?.total.differences,
+    format: String,
+  },
+  {
+    title: 'Speed',
+    subtitle: 'Median wall time, sources → document',
+    value: (r) => r.perf?.total.wallMs.median,
+    format: fmtMs,
+  },
+  {
+    title: 'Memory',
+    subtitle: 'Median peak RSS',
+    value: (r) => r.perf?.total.maxRssMb.median,
+    format: (v) => `${Math.round(v)} MB`,
+  },
 ];
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = (s: string): string =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const chart = (metric: Metric, results: VariantResult[]): string => {
   const rows = results
@@ -69,11 +90,13 @@ const renderSpec = (definition: SpecDefinition, ok: VariantResult[]): string => 
   const tableRows: string = ok
     .map(
       (r) =>
-        `<tr><th scope="row">${esc(r.tool)}</th>${metrics.map((m) => {
-          const v = m.value(r);
+        `<tr><th scope="row">${esc(r.tool)}</th>${metrics
+          .map((m) => {
+            const v = m.value(r);
 
-          return `<td>${v === undefined ? '–' : esc(m.format(v))}</td>`;
-        }).join('')}</tr>`,
+            return `<td>${v === undefined ? '–' : esc(m.format(v))}</td>`;
+          })
+          .join('')}</tr>`,
     )
     .join('\n');
 
