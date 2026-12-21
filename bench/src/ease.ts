@@ -4,8 +4,8 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { APP_DIR } from './variants.ts';
-import type { Variant } from './variants.ts';
+
+import { APP_DIR, type Variant } from './variants.ts';
 
 /** Never part of the comparison: dependencies, build output, lock files, the contract tests of the app */
 const IGNORED_NAMES: Set<string> = new Set([
@@ -76,7 +76,9 @@ const listFiles = (root: string, ignored: Set<string>): string[] => {
 
 /** `git diff --numstat` works outside of a repository with --no-index */
 const numstat = (a: string, b: string): { added: number; removed: number } => {
-  const res = spawnSync('git', ['diff', '--no-index', '--numstat', '--ignore-cr-at-eol', '--', a, b], { encoding: 'utf8' });
+  const res = spawnSync('git', ['diff', '--no-index', '--numstat', '--ignore-cr-at-eol', '--', a, b], {
+    encoding: 'utf8',
+  });
   const line: string = res.stdout.trim().split('\n')[0] ?? '';
   const [added, removed] = line.split('\t');
 
@@ -88,7 +90,10 @@ const dependencies = (dir: string): Set<string> => {
   if (!existsSync(file)) {
     return new Set();
   }
-  const pkg = JSON.parse(readFileSync(file, 'utf8'));
+  const pkg = JSON.parse(readFileSync(file, 'utf8')) as {
+    dependencies?: Record<string, string>;
+    devDependencies?: Record<string, string>;
+  };
 
   return new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})]);
 };

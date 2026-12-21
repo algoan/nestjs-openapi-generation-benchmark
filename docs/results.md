@@ -92,5 +92,5 @@ Run on an Apple M4, Node 26 (5 measured runs after one warm-up). Lower is better
 ## Reading the numbers
 
 Correctness is a **ceiling**: each variant was iterated against the comparator until the tool could not express
-more without unreasonable effort, so "differences" measure what a tool *can* express, and "lines changed"
+more without unreasonable effort, so "differences" measure what a tool _can_ express, and "lines changed"
 measure what it costs to get there.

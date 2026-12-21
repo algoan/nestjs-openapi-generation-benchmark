@@ -2,8 +2,7 @@ import type { Category, Comparison, Difference } from './correctness/compare.ts'
 import type { EaseResult } from './ease.ts';
 import type { OasdiffResult } from './oasdiff.ts';
 import type { PerfResult } from './perf.ts';
-import { SPECS, specOf } from './specs.ts';
-import type { SpecDefinition } from './specs.ts';
+import { SPECS, specOf, type SpecDefinition } from './specs.ts';
 import type { Spec, VariantConfig } from './variants.ts';
 
 export interface VariantResult {
@@ -57,7 +56,8 @@ const version = (r: VariantResult): string =>
   (Object.values(r.versions)
     .filter((v?: string): boolean => v !== undefined)
     .slice(0, 1)
-    .join('') || '?');
+    .join('') ||
+    '?');
 
 /** Sections of one specification: summary, ease of use, correctness, speed and memory */
 const renderSpec = (spec: Spec, variants: VariantResult[]): string[] => {
@@ -74,7 +74,16 @@ const renderSpec = (spec: Spec, variants: VariantResult[]): string[] => {
   lines.push('### Summary', '');
   lines.push(
     table(
-      ['Tool', 'Version', 'Approach', 'Lines changed', 'Core differences', 'All differences', 'Time (median)', 'Peak RSS'],
+      [
+        'Tool',
+        'Version',
+        'Approach',
+        'Lines changed',
+        'Core differences',
+        'All differences',
+        'Time (median)',
+        'Peak RSS',
+      ],
       variants.map((r: VariantResult): string[] =>
         r.error !== undefined
           ? [`**${r.tool}**`, version(r), r.approach, 'failed', '–', '–', '–', '–']
@@ -103,7 +112,18 @@ const renderSpec = (spec: Spec, variants: VariantResult[]): string[] => {
   lines.push('### 1. Ease of use', '');
   lines.push(
     table(
-      ['Tool', 'Files touched', 'Files added', 'Source files touched', 'Source lines', 'Config lines', 'Total lines', 'Deps added', 'node_modules Δ', 'Production Δ'],
+      [
+        'Tool',
+        'Files touched',
+        'Files added',
+        'Source files touched',
+        'Source lines',
+        'Config lines',
+        'Total lines',
+        'Deps added',
+        'node_modules Δ',
+        'Production Δ',
+      ],
       ok.map((r: VariantResult): string[] => {
         const e: EaseResult | undefined = r.ease;
 
@@ -117,7 +137,9 @@ const renderSpec = (spec: Spec, variants: VariantResult[]): string[] => {
               String(e.sourceLinesChanged),
               String(e.configLinesChanged),
               `+${e.linesAdded} −${e.linesRemoved}`,
-              e.dependenciesAdded.length === 0 ? '–' : e.dependenciesAdded.map((d: string): string => `\`${d}\``).join(', '),
+              e.dependenciesAdded.length === 0
+                ? '–'
+                : e.dependenciesAdded.map((d: string): string => `\`${d}\``).join(', '),
               signedMb(e.installFootprintMb),
               signedMb(e.productionFootprintMb),
             ];
@@ -174,7 +196,13 @@ const renderSpec = (spec: Spec, variants: VariantResult[]): string[] => {
         ok.map((r: VariantResult): string[] =>
           r.oasdiff?.error !== undefined
             ? [r.tool, r.oasdiff.error, '', '', '']
-            : [r.tool, dash(r.oasdiff?.errors), dash(r.oasdiff?.warnings), dash(r.oasdiff?.infos), dash(r.oasdiff?.total)],
+            : [
+                r.tool,
+                dash(r.oasdiff?.errors),
+                dash(r.oasdiff?.warnings),
+                dash(r.oasdiff?.infos),
+                dash(r.oasdiff?.total),
+              ],
         ),
       ),
       '',
@@ -198,7 +226,16 @@ const renderSpec = (spec: Spec, variants: VariantResult[]): string[] => {
                 mb(s.maxRssMb.median),
               ]),
               ...(r.perf.steps.length > 1
-                ? [[r.tool, '**total**', `**${ms(r.perf.total.wallMs.median)}**`, '', ms(r.perf.total.cpuMs.median), mb(r.perf.total.maxRssMb.median)]]
+                ? [
+                    [
+                      r.tool,
+                      '**total**',
+                      `**${ms(r.perf.total.wallMs.median)}**`,
+                      '',
+                      ms(r.perf.total.cpuMs.median),
+                      mb(r.perf.total.maxRssMb.median),
+                    ],
+                  ]
                 : []),
             ],
       ),
@@ -256,7 +293,10 @@ const pattern = (d: Difference): string =>
 export const renderDifferences = (r: VariantResult, differences: Difference[]): string => {
   const lines: string[] = [`# ${r.tool}: differences with the expected document`, ''];
   if (r.correctness?.addedPrefix !== undefined) {
-    lines.push(`The document lacks the \`${r.correctness.addedPrefix}\` global prefix: it was added before the comparison (counted as one difference).`, '');
+    lines.push(
+      `The document lacks the \`${r.correctness.addedPrefix}\` global prefix: it was added before the comparison (counted as one difference).`,
+      '',
+    );
   }
   for (const category of SPECS[specOf(r)].categories) {
     const list: Difference[] = differences.filter((d: Difference): boolean => d.category === category);
@@ -276,7 +316,11 @@ export const renderDifferences = (r: VariantResult, differences: Difference[]): 
     lines.push('', '<details><summary>All</summary>', '');
     for (const d of list) {
       const detail: string =
-        d.kind === 'mismatch' ? ` — expected \`${d.expected}\`, got \`${d.actual}\`` : d.kind === 'missing' ? ` — expected \`${d.expected}\`` : ` — got \`${d.actual}\``;
+        d.kind === 'mismatch'
+          ? ` — expected \`${d.expected}\`, got \`${d.actual}\``
+          : d.kind === 'missing'
+            ? ` — expected \`${d.expected}\``
+            : ` — got \`${d.actual}\``;
       lines.push(`- **${d.kind}** \`${d.key}\`${detail}`);
     }
     lines.push('', '</details>', '');

@@ -12,7 +12,7 @@ name: Refresh nestoa results
 # Needs no secret: nestoa's repository and npm packages are public.
 on:
   schedule:
-    - cron: "23 5 * * *" # 05:23 UTC, before the European workday
+    - cron: '23 5 * * *' # 05:23 UTC, before the European workday
   workflow_dispatch:
     inputs:
       variant:
@@ -21,10 +21,10 @@ on:
         options: [all, nestoa-main, nestoa]
         default: all
       ref:
-        description: "nestoa-main: branch, tag or full commit SHA of algoan/nestoa to build"
+        description: 'nestoa-main: branch, tag or full commit SHA of algoan/nestoa to build'
         default: main
       version:
-        description: "nestoa: version or dist-tag of nestoa to install"
+        description: 'nestoa: version or dist-tag of nestoa to install'
         default: latest
 
 permissions: {}
@@ -248,8 +248,8 @@ jobs:
         uses: peter-evans/create-pull-request@v8
         with:
           branch: bot/refresh-${{ env.VARIANT }}
-          commit-message: "chore: refresh ${{ env.VARIANT }} results (${{ env.NESTOA_LABEL }})"
-          title: "[CHORE] Refresh ${{ env.VARIANT }} results (${{ env.NESTOA_LABEL }})"
+          commit-message: 'chore: refresh ${{ env.VARIANT }} results (${{ env.NESTOA_LABEL }})'
+          title: '[CHORE] Refresh ${{ env.VARIANT }} results (${{ env.NESTOA_LABEL }})'
           body-path: ${{ runner.temp }}/body.md
           delete-branch: true
 

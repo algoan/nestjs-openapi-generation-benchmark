@@ -5,10 +5,8 @@
  * address, with the payload of its messages. AsyncAPI 2.x `publish` (others publish, the application receives)
  * is read as `receive`, and `subscribe` as `send`. Channel, operation and message ids are ignored.
  */
-import { docText, scoreFacts, schemaFacts } from './compare.ts';
-import type { Category, Comparison, Fact } from './compare.ts';
-import { Normalizer } from './normalize.ts';
-import type { Json, Schema } from './normalize.ts';
+import { docText, scoreFacts, schemaFacts, type Category, type Comparison, type Fact } from './compare.ts';
+import { Normalizer, type Json, type Schema } from './normalize.ts';
 
 export const ASYNCAPI_CATEGORIES: Category[] = ['operations', 'payloads', 'constraints', 'docs'];
 
@@ -49,7 +47,9 @@ class AsyncApiNormalizer {
       // AsyncAPI 3 Multi Format Schema Object: `{ schemaFormat, schema }`
       const format: unknown = payload?.schemaFormat ?? message.schemaFormat;
       oas30 = oas30 || (typeof format === 'string' && OPENAPI_30_FORMAT.test(format));
-      schemas.push(payload?.schemaFormat !== undefined && payload.schema !== undefined ? payload.schema : message.payload);
+      schemas.push(
+        payload?.schemaFormat !== undefined && payload.schema !== undefined ? payload.schema : message.payload,
+      );
     }
     if (schemas.length === 0) {
       return undefined;
@@ -59,7 +59,9 @@ class AsyncApiNormalizer {
   }
 
   private messageDocs(messages: Json[]): (string | undefined)[] {
-    return messages.map((m: Json): Json => this.resolve(m)).flatMap((m: Json): (string | undefined)[] => [m?.title, m?.summary, m?.description]);
+    return messages
+      .map((m: Json): Json => this.resolve(m))
+      .flatMap((m: Json): (string | undefined)[] => [m?.title, m?.summary, m?.description]);
   }
 
   public operations(): AsyncOperation[] {
@@ -74,7 +76,9 @@ class AsyncApiNormalizer {
       const ref: unknown = op.channel?.$ref;
       const channel: Json = this.resolve(op.channel) ?? {};
       const key: string = typeof ref === 'string' ? decodeURIComponent(ref.split('/').pop() ?? '') : '';
-      const messages: Json[] = Array.isArray(op.messages) ? op.messages : Object.values((channel.messages ?? {}) as Json);
+      const messages: Json[] = Array.isArray(op.messages)
+        ? op.messages
+        : Object.values((channel.messages ?? {}) as Json);
 
       return {
         action: String(op.action),
@@ -89,7 +93,10 @@ class AsyncApiNormalizer {
     const out: AsyncOperation[] = [];
     for (const [address, rawItem] of Object.entries((this.doc.channels ?? {}) as Json)) {
       const item: Json = this.resolve(rawItem);
-      for (const [keyword, action] of [['publish', 'receive'], ['subscribe', 'send']]) {
+      for (const [keyword, action] of [
+        ['publish', 'receive'],
+        ['subscribe', 'send'],
+      ]) {
         const op: Json = item[keyword] === undefined ? undefined : this.resolve(item[keyword]);
         if (op === undefined) {
           continue;
@@ -123,7 +130,11 @@ const operationFacts = (op: AsyncOperation, out: Fact[], guide?: AsyncOperation)
 const facts = (operations: AsyncOperation[], guides?: AsyncOperation[]): Fact[] => {
   const out: Fact[] = [];
   for (const op of operations) {
-    operationFacts(op, out, guides?.find((g: AsyncOperation): boolean => g.action === op.action && g.address === op.address));
+    operationFacts(
+      op,
+      out,
+      guides?.find((g: AsyncOperation): boolean => g.action === op.action && g.address === op.address),
+    );
   }
 
   return out;

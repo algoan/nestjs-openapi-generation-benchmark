@@ -256,7 +256,12 @@ export class Normalizer {
     const location: string = node.in;
 
     // An object query parameter (`style: form, explode: true`) is a set of query parameters
-    if (location === 'query' && schema.types.includes('object') && schema.properties !== undefined && node.explode !== false) {
+    if (
+      location === 'query' &&
+      schema.types.includes('object') &&
+      schema.properties !== undefined &&
+      node.explode !== false
+    ) {
       return Object.entries(schema.properties).map(([name, prop]: [string, Schema]): Parameter => ({
         name,
         in: 'query',
@@ -360,7 +365,10 @@ const serverPrefix = (doc: Json): string => {
 
 /** `/a//b/` → `/a/b` and `{id}` names kept */
 const normalizePath = (path: string): string => {
-  const clean: string = `/${path.split('/').filter((part: string): boolean => part !== '').join('/')}`;
+  const clean: string = `/${path
+    .split('/')
+    .filter((part: string): boolean => part !== '')
+    .join('/')}`;
 
   return clean.replace(/:(\w+)/g, '{$1}');
 };
@@ -373,8 +381,7 @@ const isAny = (schema: Schema): boolean =>
   schema.items === undefined &&
   schema.additionalProperties === undefined;
 
-const isNullOnly = (schema: Schema): boolean =>
-  schema.nullable && isAny(schema) && schema.unresolved === undefined;
+const isNullOnly = (schema: Schema): boolean => schema.nullable && isAny(schema) && schema.unresolved === undefined;
 
 /** `anyOf: [{const: 'a'}, {const: 'b'}]` → `enum: ['a', 'b']` */
 const mergeEnumBranches = (branches: Schema[]): Schema[] => {
@@ -404,7 +411,12 @@ const mergeSchemas = (a: Schema, b: Schema): Schema => {
     return { ...a, description: b.description ?? a.description, constraints: { ...a.constraints, ...b.constraints } };
   }
   const out: Schema = {
-    types: a.types.length === 0 ? b.types : b.types.length === 0 ? a.types : a.types.filter((t: string) => b.types.includes(t)),
+    types:
+      a.types.length === 0
+        ? b.types
+        : b.types.length === 0
+          ? a.types
+          : a.types.filter((t: string) => b.types.includes(t)),
     nullable: a.nullable && b.nullable,
     format: b.format ?? a.format,
     enum: b.enum ?? a.enum,
@@ -422,11 +434,6 @@ const mergeSchemas = (a: Schema, b: Schema): Schema => {
   out.additionalProperties = b.additionalProperties ?? a.additionalProperties;
   out.items = a.items !== undefined && b.items !== undefined ? mergeSchemas(a.items, b.items) : (b.items ?? a.items);
   out.anyOf = b.anyOf ?? a.anyOf;
-  for (const key of Object.keys(out) as (keyof Schema)[]) {
-    if (out[key] === undefined) {
-      delete out[key];
-    }
-  }
 
-  return out;
+  return Object.fromEntries(Object.entries(out).filter(([, value]) => value !== undefined)) as Schema;
 };

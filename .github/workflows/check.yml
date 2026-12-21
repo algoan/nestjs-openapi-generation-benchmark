@@ -5,7 +5,8 @@ name: Check
 #     expected one than the document of bench/results, and passes the contract test of the app
 #     (bench/scripts/check-variant.sh); a change to the harness or the expected documents checks them all;
 #   - when app/ changes, the app builds and passes its contract test;
-#   - knip finds no unused file, dependency or export in app/ and bench/.
+#   - knip finds no unused file, dependency or export in app/ and bench/;
+#   - oxlint finds no issue in bench/ and oxfmt finds no unformatted file.
 # "All checks" sums them up, so that it can be the only required status check.
 # The refresh workflow's pull requests, opened with the job token, trigger no pull_request event: it runs this
 # workflow on their branch with workflow_dispatch, which checks every variant.
@@ -149,9 +150,35 @@ jobs:
       - name: Knip
         run: npm run knip
 
+  lint:
+    name: oxlint and oxfmt
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # The harness's dependencies give its types to the type-aware rules
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          npm --prefix bench ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check the formatting
+        run: npm run format:check
+
   all:
     name: All checks
-    needs: [changes, variant, app, knip]
+    needs: [changes, variant, app, knip, lint]
     if: always()
     runs-on: ubuntu-latest
     steps:

@@ -6,10 +6,25 @@
  * of the expected document that is missing or has another value in the generated one, or a fact of the
  * generated document that the expected one does not have.
  */
-import { Normalizer } from './normalize.ts';
-import type { Json, NormalizedDocument, Operation, Parameter, Schema } from './normalize.ts';
+import {
+  Normalizer,
+  type Json,
+  type NormalizedDocument,
+  type Operation,
+  type Parameter,
+  type Schema,
+} from './normalize.ts';
 
-export const CATEGORIES: string[] = ['operations', 'parameters', 'requestBody', 'responses', 'errors', 'constraints', 'security', 'docs'];
+export const CATEGORIES: string[] = [
+  'operations',
+  'parameters',
+  'requestBody',
+  'responses',
+  'errors',
+  'constraints',
+  'security',
+  'docs',
+];
 /** A group of facts, scored separately: `constraints` and `docs` are shared by every specification */
 export type Category = string;
 
@@ -84,7 +99,11 @@ export const schemaFacts = (schema: Schema, path: string, base: Category, out: F
     push('#description', schema.description, 'docs');
   }
   for (const [name, prop] of Object.entries(schema.properties ?? {})) {
-    out.push({ key: `${path}.${name}#required`, value: String((schema.required ?? []).includes(name)), category: base });
+    out.push({
+      key: `${path}.${name}#required`,
+      value: String((schema.required ?? []).includes(name)),
+      category: base,
+    });
     schemaFacts(prop, `${path}.${name}`, base, out, guide?.properties?.[name]);
   }
   if (schema.additionalProperties !== undefined) {
@@ -209,7 +228,14 @@ const normalizeText = (text: string): string =>
     .replace(/[.\s]+$/, '')
     .trim();
 
-const emptyScore = (): CategoryScore => ({ expected: 0, matched: 0, missing: 0, mismatch: 0, extra: 0, differences: 0 });
+const emptyScore = (): CategoryScore => ({
+  expected: 0,
+  matched: 0,
+  missing: 0,
+  mismatch: 0,
+  extra: 0,
+  differences: 0,
+});
 
 /** Common first path segment of every expected operation (the global prefix, e.g. `/v1`) */
 const commonPrefix = (doc: NormalizedDocument): string | undefined => {
@@ -269,7 +295,10 @@ export const scoreFacts = (
 ): Comparison => {
   const actualByKey: Map<string, Fact> = new Map(actualFacts.map((f: Fact): [string, Fact] => [f.key, f]));
   const expectedKeys: Set<string> = new Set(expectedFacts.map((f: Fact): string => f.key));
-  const categories = Object.fromEntries(categoryNames.map((c: Category) => [c, emptyScore()])) as Record<Category, CategoryScore>;
+  const categories = Object.fromEntries(categoryNames.map((c: Category) => [c, emptyScore()])) as Record<
+    Category,
+    CategoryScore
+  >;
   for (const d of differences) {
     categories[d.category][d.kind] += 1;
   }
@@ -284,7 +313,13 @@ export const scoreFacts = (
         score.matched += 1;
       } else {
         score.missing += 1;
-        differences.push({ category: 'docs', kind: 'missing', key: fact.key, expected: fact.value, actual: other?.value });
+        differences.push({
+          category: 'docs',
+          kind: 'missing',
+          key: fact.key,
+          expected: fact.value,
+          actual: other?.value,
+        });
       }
       continue;
     }
@@ -293,7 +328,13 @@ export const scoreFacts = (
       differences.push({ category: fact.category, kind: 'missing', key: fact.key, expected: fact.value });
     } else if (other.value !== fact.value) {
       score.mismatch += 1;
-      differences.push({ category: fact.category, kind: 'mismatch', key: fact.key, expected: fact.value, actual: other.value });
+      differences.push({
+        category: fact.category,
+        kind: 'mismatch',
+        key: fact.key,
+        expected: fact.value,
+        actual: other.value,
+      });
     } else {
       score.matched += 1;
     }

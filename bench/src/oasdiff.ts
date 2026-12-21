@@ -40,7 +40,7 @@ export const runOasdiff = (expectedFile: string, actualFile: string, prefix?: st
     return { ...empty, available: true, error: res.stderr.trim().split('\n').slice(0, 3).join(' ') };
   }
 
-  const changes: Change[] = JSON.parse(res.stdout || '[]') ?? [];
+  const changes: Change[] = (JSON.parse(res.stdout || '[]') as Change[] | null) ?? [];
   const byId: Record<string, number> = {};
   for (const change of changes) {
     byId[change.id] = (byId[change.id] ?? 0) + 1;
