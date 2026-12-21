@@ -2,18 +2,22 @@
  * The specifications benchmarked: each has its own expected document, fact categories and ranking.
  */
 import { ASYNCAPI_CATEGORIES, ASYNCAPI_CORE_CATEGORIES, compareAsyncApiDocuments } from './correctness/asyncapi.ts';
-import { CATEGORIES, compareDocuments, CORE_CATEGORIES } from './correctness/compare.ts';
-import type { Category, Comparison } from './correctness/compare.ts';
+import {
+  CATEGORIES,
+  compareDocuments,
+  CORE_CATEGORIES,
+  type Category,
+  type Comparison,
+} from './correctness/compare.ts';
 import type { Json } from './correctness/normalize.ts';
-import { EXPECTED_ASYNCAPI_FILE, EXPECTED_FILE } from './variants.ts';
-import type { Spec } from './variants.ts';
+import { EXPECTED_ASYNCAPI_FILE, EXPECTED_FILE, type Spec } from './variants.ts';
 
 export interface SpecDefinition {
   title: string;
   expectedFile: string;
   categories: Category[];
   coreCategories: Category[];
-  compare: (expected: Json, actual: Json) => Comparison;
+  compare(expected: Json, actual: Json): Comparison;
   /** What the core and all differences count, for the report */
   coreHelp: string;
   allHelp: string;

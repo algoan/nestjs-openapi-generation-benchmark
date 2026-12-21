@@ -5,10 +5,8 @@
  * address, with the payload of its messages. AsyncAPI 2.x `publish` (others publish, the application receives)
  * is read as `receive`, and `subscribe` as `send`. Channel, operation and message ids are ignored.
  */
-import { docText, scoreFacts, schemaFacts } from './compare.ts';
-import type { Category, Comparison, Fact } from './compare.ts';
-import { Normalizer } from './normalize.ts';
-import type { Json, Schema } from './normalize.ts';
+import { docText, scoreFacts, schemaFacts, type Category, type Comparison, type Fact } from './compare.ts';
+import { Normalizer, type Json, type Schema } from './normalize.ts';
 
 export const ASYNCAPI_CATEGORIES: Category[] = ['operations', 'payloads', 'constraints', 'docs'];
 

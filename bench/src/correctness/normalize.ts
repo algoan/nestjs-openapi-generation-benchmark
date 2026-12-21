@@ -434,11 +434,6 @@ const mergeSchemas = (a: Schema, b: Schema): Schema => {
   out.additionalProperties = b.additionalProperties ?? a.additionalProperties;
   out.items = a.items !== undefined && b.items !== undefined ? mergeSchemas(a.items, b.items) : (b.items ?? a.items);
   out.anyOf = b.anyOf ?? a.anyOf;
-  for (const key of Object.keys(out) as (keyof Schema)[]) {
-    if (out[key] === undefined) {
-      delete out[key];
-    }
-  }
 
-  return out;
+  return Object.fromEntries(Object.entries(out).filter(([, value]) => value !== undefined)) as Schema;
 };

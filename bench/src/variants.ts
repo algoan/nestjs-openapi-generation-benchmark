@@ -72,5 +72,5 @@ export const loadVariants = (only?: string[]): Variant[] => {
 export const installedVersion = (dir: string, pkg: string): string | undefined => {
   const file: string = join(dir, 'node_modules', pkg, 'package.json');
 
-  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).version as string) : undefined;
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as { version: string }).version : undefined;
 };

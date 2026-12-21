@@ -6,8 +6,14 @@
  * of the expected document that is missing or has another value in the generated one, or a fact of the
  * generated document that the expected one does not have.
  */
-import { Normalizer } from './normalize.ts';
-import type { Json, NormalizedDocument, Operation, Parameter, Schema } from './normalize.ts';
+import {
+  Normalizer,
+  type Json,
+  type NormalizedDocument,
+  type Operation,
+  type Parameter,
+  type Schema,
+} from './normalize.ts';
 
 export const CATEGORIES: string[] = [
   'operations',

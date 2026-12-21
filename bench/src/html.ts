@@ -3,15 +3,14 @@
  * with hover tooltips, direct value labels, and a table view.
  */
 import type { BenchResult, VariantResult } from './report.ts';
-import { SPECS, specOf } from './specs.ts';
-import type { SpecDefinition } from './specs.ts';
+import { SPECS, specOf, type SpecDefinition } from './specs.ts';
 import type { Spec } from './variants.ts';
 
 interface Metric {
   title: string;
   subtitle: string;
-  value: (r: VariantResult) => number | undefined;
-  format: (v: number) => string;
+  value(r: VariantResult): number | undefined;
+  format(v: number): string;
 }
 
 const fmtMs = (v: number): string => (v >= 1000 ? `${(v / 1000).toFixed(2)} s` : `${Math.round(v)} ms`);

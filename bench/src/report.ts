@@ -2,8 +2,7 @@ import type { Category, Comparison, Difference } from './correctness/compare.ts'
 import type { EaseResult } from './ease.ts';
 import type { OasdiffResult } from './oasdiff.ts';
 import type { PerfResult } from './perf.ts';
-import { SPECS, specOf } from './specs.ts';
-import type { SpecDefinition } from './specs.ts';
+import { SPECS, specOf, type SpecDefinition } from './specs.ts';
 import type { Spec, VariantConfig } from './variants.ts';
 
 export interface VariantResult {

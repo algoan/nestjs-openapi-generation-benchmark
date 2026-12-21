@@ -19,12 +19,9 @@ import { measureEase } from './ease.ts';
 import { renderHtml } from './html.ts';
 import { runOasdiff } from './oasdiff.ts';
 import { measurePerf, runShell } from './perf.ts';
-import { renderDifferences, renderReport } from './report.ts';
-import type { BenchResult, VariantResult } from './report.ts';
-import { SPECS, specOf } from './specs.ts';
-import type { SpecDefinition } from './specs.ts';
-import { installedVersion, loadVariants, RESULTS_DIR } from './variants.ts';
-import type { Spec, Variant } from './variants.ts';
+import { renderDifferences, renderReport, type BenchResult, type VariantResult } from './report.ts';
+import { SPECS, specOf, type SpecDefinition } from './specs.ts';
+import { installedVersion, loadVariants, RESULTS_DIR, type Spec, type Variant } from './variants.ts';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -104,8 +101,10 @@ const benchVariant = (variant: Variant, previous?: VariantResult): VariantResult
     if (spec === 'openapi') {
       // oasdiff does not apply `servers` to the paths: pass the prefix the comparator applied
       const generated = readDocument(outputFile) as { servers?: { url?: string }[] };
-      const serverPrefix: string | undefined =
-        generated.servers?.[0]?.url?.replace(/^[a-z]+:\/\/[^/]+/i, '').replace(/\/$/, '') || undefined;
+      const serverPath: string | undefined = generated.servers?.[0]?.url
+        ?.replace(/^[a-z]+:\/\/[^/]+/i, '')
+        .replace(/\/$/, '');
+      const serverPrefix: string | undefined = serverPath === '' ? undefined : serverPath;
       result.oasdiff = runOasdiff(definition.expectedFile, outputFile, comparison.addedPrefix ?? serverPrefix);
     }
     writeFileSync(join(outDir, 'differences.md'), renderDifferences(result, differences));
@@ -121,75 +120,60 @@ const benchVariant = (variant: Variant, previous?: VariantResult): VariantResult
   return result;
 };
 
-const main = (): void => {
-  const [command, arg] = positionals;
-  const definitionOf = (doc: unknown): SpecDefinition => SPECS[isAsyncApi(doc) ? 'asyncapi' : 'openapi'];
-  const compareWithExpected = (doc: unknown): Comparison => {
-    const definition: SpecDefinition = definitionOf(doc);
+const definitionOf = (doc: unknown): SpecDefinition => SPECS[isAsyncApi(doc) ? 'asyncapi' : 'openapi'];
 
-    return definition.compare(readDocument(definition.expectedFile), doc);
-  };
+const compareWithExpected = (doc: unknown): Comparison => {
+  const definition: SpecDefinition = definitionOf(doc);
 
-  if (command === 'compare') {
-    const comparison: Comparison = compareWithExpected(readDocument(arg));
-    for (const d of comparison.differences) {
-      console.log(
-        `${d.category}: ${d.kind} ${d.key}${d.expected === undefined ? '' : ` expected=${d.expected}`}${d.actual === undefined ? '' : ` actual=${d.actual}`}`,
-      );
+  return definition.compare(readDocument(definition.expectedFile), doc);
+};
+
+const compareCommand = (arg: string): void => {
+  const comparison: Comparison = compareWithExpected(readDocument(arg));
+  for (const d of comparison.differences) {
+    console.log(
+      `${d.category}: ${d.kind} ${d.key}${d.expected === undefined ? '' : ` expected=${d.expected}`}${d.actual === undefined ? '' : ` actual=${d.actual}`}`,
+    );
+  }
+  console.table(comparison.categories);
+  console.log(`core: ${comparison.core.differences} differences, total: ${comparison.total.differences}`);
+};
+
+const checkCommand = (arg: string): void => {
+  const candidate: unknown = readDocument(arg);
+  const baseline: Comparison | undefined =
+    values.baseline === undefined ? undefined : compareWithExpected(readDocument(values.baseline));
+  const { regressed, markdown } = checkRegression(compareWithExpected(candidate), baseline);
+  const verdict: string = regressed
+    ? 'More differences with the expected document than the baseline.'
+    : baseline === undefined
+      ? 'No baseline: differences with the expected document.'
+      : 'No regression against the baseline.';
+  const report: string = `## NestJS ${definitionOf(candidate).title} generation benchmark\n\n${verdict}\n\n${markdown}\n`;
+  console.log(report);
+  if (values.summary !== undefined) {
+    appendFileSync(values.summary, report);
+  }
+  process.exitCode = regressed ? 1 : 0;
+};
+
+const installCommand = (variants: Variant[]): void => {
+  for (const variant of variants) {
+    log(`Installing ${variant.name}`);
+    const res = runShell(
+      existsSync(join(variant.dir, 'package-lock.json'))
+        ? 'npm ci --no-audit --no-fund'
+        : 'npm install --no-audit --no-fund',
+      variant.dir,
+    );
+    if (res.status !== 0) {
+      log(res.stderr);
+      throw new Error(`npm install failed for ${variant.name}`);
     }
-    console.table(comparison.categories);
-    console.log(`core: ${comparison.core.differences} differences, total: ${comparison.total.differences}`);
-
-    return;
   }
+};
 
-  if (command === 'check') {
-    const candidate: unknown = readDocument(arg);
-    const baseline: Comparison | undefined =
-      values.baseline === undefined ? undefined : compareWithExpected(readDocument(values.baseline));
-    const { regressed, markdown } = checkRegression(compareWithExpected(candidate), baseline);
-    const verdict: string = regressed
-      ? 'More differences with the expected document than the baseline.'
-      : baseline === undefined
-        ? 'No baseline: differences with the expected document.'
-        : 'No regression against the baseline.';
-    const report: string = `## NestJS ${definitionOf(candidate).title} generation benchmark\n\n${verdict}\n\n${markdown}\n`;
-    console.log(report);
-    if (values.summary !== undefined) {
-      appendFileSync(values.summary, report);
-    }
-    process.exitCode = regressed ? 1 : 0;
-
-    return;
-  }
-
-  const variants: Variant[] = loadVariants(only);
-  if (variants.length === 0) {
-    throw new Error('No variant found in variants/');
-  }
-
-  if (command === 'install') {
-    for (const variant of variants) {
-      log(`Installing ${variant.name}`);
-      const res = runShell(
-        existsSync(join(variant.dir, 'package-lock.json'))
-          ? 'npm ci --no-audit --no-fund'
-          : 'npm install --no-audit --no-fund',
-        variant.dir,
-      );
-      if (res.status !== 0) {
-        log(res.stderr);
-        throw new Error(`npm install failed for ${variant.name}`);
-      }
-    }
-
-    return;
-  }
-
-  if (command !== 'run') {
-    throw new Error(`Unknown command "${command}" (install, run or compare)`);
-  }
-
+const runCommand = (variants: Variant[]): void => {
   const resultsFile: string = join(RESULTS_DIR, 'results.json');
   const last: BenchResult | undefined = existsSync(resultsFile)
     ? (JSON.parse(readFileSync(resultsFile, 'utf8')) as BenchResult)
@@ -225,6 +209,34 @@ const main = (): void => {
   writeFileSync(join(RESULTS_DIR, 'REPORT.md'), renderReport(bench));
   writeFileSync(join(RESULTS_DIR, 'report.html'), renderHtml(bench));
   log(`Report written to ${join(RESULTS_DIR, 'REPORT.md')}`);
+};
+
+const main = (): void => {
+  const [command, arg] = positionals;
+  if (command === 'compare') {
+    compareCommand(arg);
+
+    return;
+  }
+  if (command === 'check') {
+    checkCommand(arg);
+
+    return;
+  }
+
+  const variants: Variant[] = loadVariants(only);
+  if (variants.length === 0) {
+    throw new Error('No variant found in variants/');
+  }
+  if (command === 'install') {
+    installCommand(variants);
+
+    return;
+  }
+  if (command !== 'run') {
+    throw new Error(`Unknown command "${command}" (install, run or compare)`);
+  }
+  runCommand(variants);
 };
 
 main();
