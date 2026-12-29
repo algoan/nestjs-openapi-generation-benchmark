@@ -1,7 +1,7 @@
 {
   "tool": "nestoa (unreleased main)",
   "packages": [],
-  "version": "main@987ddfc",
+  "version": "main@446a99a",
   "approach": "static",
   "output": "openapi.yaml",
   "clean": "rm -f openapi.yaml",
